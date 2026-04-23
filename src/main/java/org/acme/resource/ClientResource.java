@@ -4,7 +4,7 @@ import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import org.acme.DTO.ClienteDTO;
+import org.acme.DTO.CriarClienteDTO;
 import org.acme.service.ClienteService;
 
 @Path("/client")
@@ -29,7 +29,7 @@ public class ClientResource {
 
     @POST
     @Produces(MediaType.APPLICATION_JSON)
-    public Response criarClient(ClienteDTO clienteDTO) {
-        return clienteService.criarClient(clienteDTO);
+    public Response criarClient(CriarClienteDTO criarClienteDTO) {
+        return clienteService.criarClient(criarClienteDTO);
     }
 }

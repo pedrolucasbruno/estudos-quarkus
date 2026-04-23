@@ -1,10 +1,14 @@
 package org.acme.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
-import org.acme.DTO.ClienteDTO;
+import org.acme.DTO.CEPResponseDTO;
+import org.acme.DTO.CriarClienteDTO;
+import org.acme.client.ViaCepRestClient;
 import org.acme.model.Cliente;
 import org.acme.model.Endereco;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +19,11 @@ import static jakarta.ws.rs.core.Response.status;
 
 @ApplicationScoped
 public class ClienteService {
-    private List<Cliente> clientes = new ArrayList<>();
+    private final List<Cliente> clientes = new ArrayList<>();
+
+    @Inject
+    @RestClient
+    private ViaCepRestClient viaCepRestClient;
 
     public Response consultaClientes() {
         return status(OK).entity(clientes).build();
@@ -29,9 +37,16 @@ public class ClienteService {
         return cliente.orElse(status(NOT_FOUND).build());
     }
 
-    public Response criarClient(ClienteDTO clienteDTO) {
-        Endereco endereco = new Endereco(clienteDTO.cep(), clienteDTO.numero(), clienteDTO.complemento(), clienteDTO.logradouro(), clienteDTO.bairro());
-        Cliente cliente = new Cliente(clienteDTO.nome(), clienteDTO.documento(), endereco);
+    public Response criarClient(CriarClienteDTO criarClienteDTO) {
+
+        CEPResponseDTO cepResponseDTO = viaCepRestClient.getByCep(criarClienteDTO.cep());
+        Endereco endereco = new Endereco(criarClienteDTO.cep(),
+                                         criarClienteDTO.numero(),
+                                         criarClienteDTO.complemento(),
+                                         cepResponseDTO.logradouro(),
+                                         cepResponseDTO.bairro());
+        Cliente cliente = new Cliente(criarClienteDTO.nome(), criarClienteDTO.documento(), endereco);
+        clientes.add(cliente);
         return status(CREATED).entity(cliente).build();
     }
 }
