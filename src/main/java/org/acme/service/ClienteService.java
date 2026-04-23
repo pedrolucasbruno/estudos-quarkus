@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Response;
 import org.acme.DTO.CEPResponseDTO;
+import org.acme.DTO.ClienteResponseDTO;
 import org.acme.DTO.CriarClienteDTO;
 import org.acme.client.ViaCepRestClient;
 import org.acme.model.Cliente;
@@ -26,14 +27,21 @@ public class ClienteService {
     private ViaCepRestClient viaCepRestClient;
 
     public Response consultaClientes() {
-        return status(OK).entity(clientes).build();
+
+        List<ClienteResponseDTO> clienteResponseDTOs = new ArrayList<>();
+        clientes.forEach(c -> {
+            ClienteResponseDTO clienteResponseDTO = ClienteResponseDTO.from(c);
+            clienteResponseDTOs.add(clienteResponseDTO);
+        });
+        return status(OK).entity(clienteResponseDTOs).build();
     }
 
     public Response consultaClientePorDocumento(String documento) {
+
         Optional<Response> cliente = clientes.stream()
                 .filter(c -> c.getDocumento().equals(documento))
                 .findFirst()
-                .map(c -> Response.ok(c).build());
+                .map(c -> Response.ok(ClienteResponseDTO.from(c)).build());
         return cliente.orElse(status(NOT_FOUND).build());
     }
 
