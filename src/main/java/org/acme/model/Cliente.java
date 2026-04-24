@@ -1,5 +1,7 @@
 package org.acme.model;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -7,15 +9,18 @@ import java.util.UUID;
 
 @Data
 @NoArgsConstructor
+@AllArgsConstructor
+@Entity
 public class Cliente {
-    private final UUID uuid = UUID.randomUUID();
-    private String nome;
-    private String documento;
-    private Endereco endereco;
+    @Id
+    private UUID id;
 
-    public Cliente(String nome, String documento, Endereco endereco) {
-        this.nome = nome;
-        this.documento = documento;
-        this.endereco = endereco;
-    }
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private String documento;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    private Endereco endereco;
 }

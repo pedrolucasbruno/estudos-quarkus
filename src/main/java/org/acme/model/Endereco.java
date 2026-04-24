@@ -1,13 +1,16 @@
 package org.acme.model;
 
+import io.quarkus.hibernate.panache.PanacheEntity;
+import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Data
+@Getter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Endereco {
+@Entity
+public class Endereco extends PanacheEntity {
     private String cep;
     private String number;
     private String complement;

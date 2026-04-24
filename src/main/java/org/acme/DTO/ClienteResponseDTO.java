@@ -15,7 +15,7 @@ public record ClienteResponseDTO(UUID uuid,
 
     public static ClienteResponseDTO from(Cliente cliente) {
         return new ClienteResponseDTO(
-                cliente.getUuid(),
+                cliente.getId(),
                 cliente.getNome(),
                 cliente.getDocumento(),
                 cliente.getEndereco().getCep(),
