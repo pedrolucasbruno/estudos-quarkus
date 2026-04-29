@@ -11,7 +11,7 @@ import org.acme.service.EmprestimoService;
 public class EmprestimoResource {
 
     @Inject
-    private EmprestimoService emprestimoService;
+    EmprestimoService emprestimoService;
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
@@ -22,13 +22,13 @@ public class EmprestimoResource {
     @POST
     @Produces(MediaType.APPLICATION_JSON)
     public Response criarEmprestimo(CriarEmprestimoRequestDTO criarEmprestimoRequestDTO) {
-        return emprestimoService.CriarEmprestimo(criarEmprestimoRequestDTO);
+        return emprestimoService.criarEmprestimo(criarEmprestimoRequestDTO);
     }
 
     @DELETE
     @Produces(MediaType.APPLICATION_JSON)
     @Path("/{id}")
     public Response criarEmprestimo(@PathParam("id") String id) {
-        return emprestimoService.DeletarEmprestimo(id);
+        return emprestimoService.deletarEmprestimo(id);
     }
 }
