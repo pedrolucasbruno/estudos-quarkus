@@ -10,6 +10,6 @@ public record EmprestimoResponseDTO(
         String tipoAmortizacao,
         int taxaJurosMensal,
         String status,
-        ParcelaResponseDTO parcela
+        ParcelaResponseDTO parcelas
 ) {
 }

@@ -26,7 +26,7 @@ public class EmprestimoResource {
     }
 
     @DELETE
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.TEXT_PLAIN)
     @Path("/{id}")
     public Response criarEmprestimo(@PathParam("id") String id) {
         return emprestimoService.deletarEmprestimo(id);

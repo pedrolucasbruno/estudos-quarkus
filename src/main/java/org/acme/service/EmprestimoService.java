@@ -3,6 +3,7 @@ package org.acme.service;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
 import jakarta.ws.rs.core.Response;
 import org.acme.DTO.ConsultoriaDeTaxasDTO;
 import org.acme.DTO.CriarEmprestimoRequestDTO;
@@ -11,6 +12,7 @@ import org.acme.client.ConsultoriaDeTaxasClient;
 import org.acme.enums.StatusEmprestimo;
 import org.acme.enums.StatusParcela;
 import org.acme.enums.TipoAmortizacao;
+import org.acme.exception.EmprestimoNaoEncontradoException;
 import org.acme.model.Emprestimo;
 import org.acme.model.Parcela;
 import org.acme.repository.EmprestimoRepository;
@@ -46,29 +48,41 @@ public class EmprestimoService {
 
     @Transactional
     public Response criarEmprestimo(CriarEmprestimoRequestDTO criarEmprestimoRequestDTO) {
-//        ConsultoriaDeTaxasDTO consultoriaDeTaxas = consultoriaDeTaxasClient.getByIdAndType(
-//                criarEmprestimoRequestDTO.clienteId(),
-//                criarEmprestimoRequestDTO.tipoAmortizacao()
-//        );
+        try {
+            ConsultoriaDeTaxasDTO consultoriaDeTaxas = consultoriaDeTaxasClient.getByIdAndType(
+                    criarEmprestimoRequestDTO.clienteId(),
+                    criarEmprestimoRequestDTO.tipoAmortizacao()
+            );
 
-        ConsultoriaDeTaxasDTO consultoriaDeTaxas = new ConsultoriaDeTaxasDTO(criarEmprestimoRequestDTO.clienteId(),
-                                                                            2);
-        Emprestimo emprestimo;
-        if (criarEmprestimoRequestDTO.tipoAmortizacao() == TipoAmortizacao.SAC) {
-            emprestimo = calcularEmprestimoSAC(criarEmprestimoRequestDTO, consultoriaDeTaxas.taxaJurosMensal());
-        } else if (criarEmprestimoRequestDTO.tipoAmortizacao() == TipoAmortizacao.PRICE) {
-            emprestimo = calcularEmprestimoPRICE(criarEmprestimoRequestDTO, consultoriaDeTaxas.taxaJurosMensal());
-        } else {
-            return status(BAD_REQUEST).entity("Tipo de amortização não suportado.").build();
+            Emprestimo emprestimo;
+            if (criarEmprestimoRequestDTO.tipoAmortizacao() == TipoAmortizacao.SAC) {
+                emprestimo = calcularEmprestimoSAC(criarEmprestimoRequestDTO, consultoriaDeTaxas.taxaJurosMensal());
+            } else if (criarEmprestimoRequestDTO.tipoAmortizacao() == TipoAmortizacao.PRICE) {
+                emprestimo = calcularEmprestimoPRICE(criarEmprestimoRequestDTO, consultoriaDeTaxas.taxaJurosMensal());
+            } else {
+                return status(BAD_REQUEST).entity("Tipo de amortização não suportado.").build();
+            }
+            emprestimoRepository.persist(emprestimo);
+            return status(OK).entity(emprestimo.toEmprestimoResponseDTO()).build();
+        } catch (Exception e) {
+            return status(BAD_REQUEST)
+                    .entity("Dados inválidos ou empréstimo rejeitado devido à avaliação de crédito na API externa.")
+                    .build();
         }
-
-        emprestimoRepository.persist(emprestimo);
-        return status(OK).entity(emprestimo.toEmprestimoResponseDTO()).build();
     }
 
     @Transactional
     public Response deletarEmprestimo(String id) {
-        return status(NO_CONTENT).build();
+        //TODO: Continuar tratamento de erros.
+        try {
+            if (emprestimoRepository.find("id", UUID.fromString(id)).stream().toList().isEmpty()) {
+                throw new EmprestimoNaoEncontradoException("id", "Contrato de empréstimo não encontrado.");
+            }
+            emprestimoRepository.delete("id", UUID.fromString(id));
+            return status(NO_CONTENT).build();
+        } catch (Exception e) {
+            return status(NOT_FOUND).entity("Contrato de empréstimo não encontrado.").build();
+        }
     }
 
     private Emprestimo calcularEmprestimoSAC(CriarEmprestimoRequestDTO criarEmprestimoRequestDTO, int taxaJurosMensal) {
